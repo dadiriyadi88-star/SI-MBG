@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Kas Dapur MBG - Ma'had Imam Syafi'i Serang</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- PptxGenJS CDN -->
+  <script src="https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <!-- html2canvas CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <!-- SheetJS (xlsx) for true Excel export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- Firebase SDK (Compat Version) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    /* CSS CETAK OPTIMAL & PENGHILANG HALAMAN KOSONG */
+    @media print {
+      html, body {
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        background: white !important;
+        color: black !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      
+      body > div.flex-1,
+      body.flex {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      aside, #mobile-header, .no-print, #form-container, #filter-container, #action-export-bar, #camera-modal, #modal-image, #modal-auth, #toast-container, #sidebar-overlay {
+        display: none !important;
+      }
+
+      main {
+        overflow: visible !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        display: block !important;
+      }
+
+      .tab-content {
+        display: none !important;
+      }
+
+      /* 1. Cetak Laporan BKU A4 */
+      body.printing-report {
+        font-size: 11px !important;
+      }
+      body.printing-report #tab-laporan {
+        display: block !important;
+      }
+      body.printing-report #print-header, 
+      body.printing-report #pengesahan-container {
+        display: flex !important;
+      }
+
+      /* 2. Cetak Kwitansi Standar (A4 / Kuarto) */
+      body.printing-kwitansi-standard @page {
+        size: auto;
+        margin: 10mm;
+      }
+      body.printing-kwitansi-standard #kwitansi-modal {
+        display: block !important;
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+      body.printing-kwitansi-standard #kwitansi-card {
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        box-shadow: none !important;
+        border: 2px solid #000 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 15px !important;
+      }
+
+      /* 3. Cetak Kwitansi Thermal 58mm (BEBAS HALAMAN KOSONG) */
+      body.printing-kwitansi-58 @page {
+        size: 58mm auto;
+        margin: 0;
+      }
+      body.printing-kwitansi-58 #kwitansi-modal {
+        display: block !important;
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 58mm !important;
+        overflow: visible !important;
+      }
+      body.printing-kwitansi-58 #kwitansi-card {
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 2px !important;
+        margin: 0 !important;
+        width: 54mm !important;
+        max-width: 54mm !important;
+        font-size: 9px !important;
+        line-height: 1.2 !important;
+      }
+      body.printing-kwitansi-58 .kwitansi-box {
+        border: 1px dashed #000 !important;
+        padding: 4px !important;
+        border-radius: 0 !important;
+      }
+      body.printing-kwitansi-58 #kwitansi-logo {
+        height: 28px !important;
+        width: 28px !important;
+      }
+
+      /* 4. Cetak Kwitansi Thermal 80mm (BEBAS HALAMAN KOSONG) */
+      body.printing-kwitansi-80 @page {
+        size: 80mm auto;
+        margin: 0;
+      }
+      body.printing-kwitansi-80 #kwitansi-modal {
+        display: block !important;
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 80mm !important;
+        overflow: visible !important;
+      }
+      body.printing-kwitansi-80 #kwitansi-card {
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 4px !important;
+        margin: 0 !important;
+        width: 76mm !important;
+        max-width: 76mm !important;
+        font-size: 10px !important;
+        line-height: 1.3 !important;
+      }
+      body.printing-kwitansi-80 .kwitansi-box {
+        border: 1px dashed #000 !important;
+        padding: 6px !important;
+        border-radius: 0 !important;
+      }
+      body.printing-kwitansi-80 #kwitansi-logo {
+        height: 36px !important;
+        width: 36px !important;
+      }
+    }
+
+    #print-header, #pengesahan-container {
+      display: none;
+    }
+
+    /* Animasi Toast */
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .animate-toast {
+      animation: slideInRight 0.3s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased flex h-screen overflow-hidden">
+
+  <!-- ==================== SIDEBAR ==================== -->
+  <aside id="sidebar" class="bg-emerald-900 text-white w-64 flex-shrink-0 flex flex-col justify-between transition-all duration-300 z-30 fixed inset-y-0 left-0 md:static -translate-x-full md:translate-x-0 shadow-2xl">
+    <div>
+      <!-- Wadah Logo Bersih & Transparan (Tanpa Kotak Hitam) -->
+      <div class="p-4 flex items-center gap-3 border-b border-emerald-800">
+        <div class="w-12 h-12 flex items-center justify-center flex-shrink-0">
+          <img id="sidebar-logo-img" src="" alt="Logo Lembaga" onerror="handleImageError(this, 'logo')" class="max-h-12 max-w-12 object-contain drop-shadow">
+        </div>
+        <div class="overflow-hidden">
+          <h1 id="sidebar-nama-lembaga" class="text-sm font-bold truncate leading-snug">MA'HAD IMAM SYAFI'I</h1>
+          <p class="text-[11px] text-emerald-300 truncate">Kas Operasional MBG</p>
+        </div>
+      </div>
+
+      <div class="px-4 py-2 bg-emerald-950/70 border-b border-emerald-800 flex items-center justify-between text-xs">
+        <span class="text-slate-300">Unit Dapur:</span>
+        <strong id="badge-tenant-id" class="text-amber-400 font-mono">MBG-MIAS</strong>
+      </div>
+
+      <!-- Navigasi Menu Lengkap -->
+      <nav class="p-3 space-y-1.5 text-xs font-medium">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-emerald-800 text-white shadow">
+          <i class="fa-solid fa-chart-pie w-4 text-center"></i>
+          <span>Dashboard Kas</span>
+        </button>
+
+        <button onclick="switchTab('transaksi')" id="nav-transaksi" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-emerald-100 hover:bg-emerald-800/60">
+          <i class="fa-solid fa-file-invoice-dollar w-4 text-center"></i>
+          <span>Input Transaksi MBG</span>
+        </button>
+
+        <button onclick="switchTab('laporan')" id="nav-laporan" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-emerald-100 hover:bg-emerald-800/60">
+          <i class="fa-solid fa-book-open w-4 text-center"></i>
+          <span>Buku Kas & Ekspor</span>
+        </button>
+
+        <button onclick="switchTab('profil')" id="nav-profil" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-emerald-100 hover:bg-emerald-800/60">
+          <i class="fa-solid fa-building-columns w-4 text-center"></i>
+          <span>Profil Sekolah & Pegawai</span>
+        </button>
+
+        <button onclick="switchTab('backup')" id="nav-backup" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-emerald-100 hover:bg-emerald-800/60">
+          <i class="fa-solid fa-database w-4 text-center"></i>
+          <span>Backup & Restore Data</span>
+        </button>
+
+        <button onclick="openAuthModal()" id="nav-auth" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-emerald-100 hover:bg-emerald-800/60">
+          <i class="fa-solid fa-users-gear w-4 text-center"></i>
+          <span>Multi-Akun & Database</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Info User Aktif di Bawah Sidebar -->
+    <div class="p-3 border-t border-emerald-800 bg-emerald-950/60 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 overflow-hidden">
+        <img id="sidebar-user-photo" src="" alt="Foto Pengguna" onerror="handleImageError(this, 'avatar')" class="w-9 h-9 rounded-full object-cover border border-emerald-400 flex-shrink-0">
+        <div class="overflow-hidden text-xs">
+          <p id="sidebar-user-name" class="font-bold truncate text-slate-100">Dadi Slamet Riyadi</p>
+          <p id="sidebar-user-role" class="text-[10px] text-emerald-300 truncate">Bendahara Pengurus MBG</p>
+        </div>
+      </div>
+      <button onclick="openAuthModal()" title="Ganti Pengguna / Login" class="text-emerald-300 hover:text-white p-1">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+      </button>
+    </div>
+  </aside>
+
+  <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-20 hidden md:hidden"></div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <div class="flex-1 flex flex-col h-screen overflow-hidden">
+    
+    <header id="mobile-header" class="bg-white border-b px-4 py-3 flex items-center justify-between z-10">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar()" class="md:hidden text-slate-700 hover:text-emerald-800 p-1">
+          <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+        <div>
+          <h2 id="top-title" class="text-base font-bold text-slate-800">Sistem Keuangan Dapur MBG</h2>
+          <p id="top-subtitle" class="text-[11px] text-slate-500">Serah Terima & Rekapitulasi Operasional MBG Sekolah</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <!-- Badge Akun Aktif -->
+        <button onclick="openAuthModal()" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-semibold">
+          <i class="fa-solid fa-user-shield text-emerald-600"></i>
+          <span id="header-role-name">Bendahara</span>
+        </button>
+
+        <span id="sync-status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] bg-slate-100 text-slate-600 font-medium">
+          <i class="fa-solid fa-circle text-[8px] text-slate-400"></i> Memuat...
+        </span>
+      </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
+
+      <!-- ================= TAB 1: DASHBOARD ================= -->
+      <section id="tab-dashboard" class="tab-content space-y-6">
+        <div id="alert-minus" class="hidden bg-rose-50 border-l-4 border-rose-500 text-rose-700 p-4 rounded-xl shadow-sm">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-triangle-exclamation text-xl text-rose-600"></i>
+            <div>
+              <p class="font-bold text-xs uppercase">Peringatan: Kas Operasional Defisit!</p>
+              <p class="text-xs">Pengeluaran melebihi kas yang diterima dari Kepala Sekolah. Mohon cek kembali mutasi belanja dapur.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 border-l-4 border-l-emerald-500">
+            <p class="text-[11px] uppercase font-bold text-slate-500">Total Kas Masuk (Penerimaan)</p>
+            <h3 id="stat-pemasukan" class="text-xl font-extrabold text-emerald-600 mt-1">Rp 0</h3>
+          </div>
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 border-l-4 border-l-rose-500">
+            <p class="text-[11px] uppercase font-bold text-slate-500">Total Belanja (Pengeluaran)</p>
+            <h3 id="stat-pengeluaran" class="text-xl font-extrabold text-rose-600 mt-1">Rp 0</h3>
+          </div>
+          <div id="card-saldo" class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 border-l-4 border-l-blue-500">
+            <p class="text-[11px] uppercase font-bold text-slate-500">Sisa Saldo Kas Bendahara</p>
+            <h3 id="stat-saldo" class="text-xl font-extrabold text-slate-800 mt-1">Rp 0</h3>
+          </div>
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 border-l-4 border-l-amber-500">
+            <p class="text-[11px] uppercase font-bold text-slate-500">Kelengkapan Bukti / Nota</p>
+            <h3 id="stat-bukti" class="text-xl font-extrabold text-amber-600 mt-1">0%</h3>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 lg:col-span-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Tren Pemasukan vs Pengeluaran MBG</h3>
+            <div class="h-64 relative">
+              <canvas id="barChart"></canvas>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Perbandingan Alokasi Kas</h3>
+            <div class="h-64 relative">
+              <canvas id="pieChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: FORM TRANSAKSI ================= -->
+      <section id="tab-transaksi" class="tab-content space-y-6 hidden">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100" id="form-container">
+          <div class="flex justify-between items-center border-b pb-3 mb-4">
+            <div>
+              <h3 id="form-title" class="text-sm font-bold text-slate-800">Form Mutasi Kas MBG</h3>
+              <p class="text-[11px] text-slate-500">Penerimaan dana dari Kepala Sekolah maupun belanja operasional dapur.</p>
+            </div>
+            <span id="edit-indicator" class="hidden text-xs bg-amber-100 text-amber-800 font-semibold px-2.5 py-1 rounded-full">
+              <i class="fa-solid fa-pen-to-square"></i> Mode Edit Aktif
+            </span>
+          </div>
+
+          <form id="transaksi-form" onsubmit="event.preventDefault(); saveTransaksi();" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+            <input type="hidden" id="edit-id" value="">
+
+            <div>
+              <label class="block font-semibold mb-1 text-slate-700">Tanggal Transaksi</label>
+              <input type="date" id="tanggal" onchange="autoGenerateKodeBukti()" required class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+            </div>
+
+            <div>
+              <label class="block font-semibold mb-1 text-slate-700">Jenis Transaksi</label>
+              <select id="jenis_transaksi" onchange="handleJenisTransaksiChange()" required class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                <option value="Pemasukan">Pemasukan (Penerimaan dari Kepsek)</option>
+                <option value="Pengeluaran">Pengeluaran (Belanja Operasional MBG)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-semibold mb-1 text-slate-700">Jenis Bukti</label>
+              <select id="jenis_bukti" onchange="autoGenerateKodeBukti()" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                <option value="KW">KW (Kwitansi Serah Terima)</option>
+                <option value="BKM">BKM (Bukti Kas Masuk)</option>
+                <option value="BKK">BKK (Bukti Kas Keluar)</option>
+                <option value="NK">NK (Nota Kontan / Toko)</option>
+                <option value="TF">TF (Bukti Transfer)</option>
+                <option value="FAK">FAK (Faktur / Invoice)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-semibold mb-1 text-slate-700">Kode Bukti (Auto-Generate)</label>
+              <input type="text" id="kode_bukti" readonly class="w-full p-2 border rounded-lg bg-slate-50 font-mono font-bold text-emerald-800 outline-none">
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block font-semibold mb-1 text-slate-700">Uraian Transaksi</label>
+              <input type="text" id="uraian" placeholder="Contoh: Belanja beras 50kg dan sayur mayur dapur..." required class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+            </div>
+
+            <div>
+              <label class="block font-semibold mb-1 text-slate-700">Pihak Penyerah / Penerima</label>
+              <input type="text" id="sumber_penerima" placeholder="Kepala Sekolah / Toko Bahan" required class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+            </div>
+
+            <div>
+              <label class="block font-semibold mb-1 text-slate-700">Nominal (Rp)</label>
+              <div class="relative">
+                <span class="absolute left-2.5 top-2 text-slate-400 font-bold">Rp</span>
+                <input type="text" id="nominal_display" required placeholder="0" oninput="formatNominalInput(this)" class="w-full pl-9 p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-slate-800">
+                <input type="hidden" id="nominal" value="0">
+              </div>
+              <div class="flex gap-1 mt-1.5 flex-wrap">
+                <button type="button" onclick="addNominalShortcut(500000)" class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 border rounded text-[10px] font-medium">+500rb</button>
+                <button type="button" onclick="addNominalShortcut(1000000)" class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 border rounded text-[10px] font-medium">+1jt</button>
+                <button type="button" onclick="addNominalShortcut(5000000)" class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 border rounded text-[10px] font-medium">+5jt</button>
+                <button type="button" onclick="addNominalShortcut(10000000)" class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 border rounded text-[10px] font-medium">+10jt</button>
+                <button type="button" onclick="clearNominalInput()" class="px-1.5 py-0.5 bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 rounded text-[10px] font-medium">Reset</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold mb-1 text-slate-700">Metode Transaksi</label>
+              <select id="metode" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                <option value="cash">Tunai (Cash)</option>
+                <option value="transfer">Transfer Bank</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-semibold mb-1 text-slate-700">Status Fisik Bukti</label>
+              <select id="status_bukti" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                <option value="ada">Ada (Lengkap)</option>
+                <option value="belum ada">Belum Ada</option>
+                <option value="tidak ada">Tidak Ada</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-semibold mb-1 text-slate-700">Lokasi Arsip / Ordner</label>
+              <input type="text" id="lokasi_arsip" placeholder="Ordner MBG-01" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+            </div>
+
+            <div>
+              <label class="block font-semibold mb-1 text-slate-700">Unggah Nota / Buka Kamera <span class="text-slate-400 font-normal">(Opsional)</span></label>
+              <div class="flex gap-1.5 items-center">
+                <input type="file" id="arsip_file" accept="image/*" class="w-full p-1.5 border rounded-lg bg-white text-xs file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-emerald-50 file:text-emerald-700">
+                <button type="button" onclick="openCameraModal()" class="px-2.5 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 flex items-center gap-1 flex-shrink-0" title="Buka Kamera HP / Laptop">
+                  <i class="fa-solid fa-camera"></i> Foto
+                </button>
+              </div>
+              <input type="hidden" id="arsip_base64" value="">
+              <p id="kamera-foto-indicator" class="hidden text-[10px] text-emerald-700 font-semibold mt-1">✓ Foto bukti tersimpan</p>
+            </div>
+
+            <div class="sm:col-span-2 md:col-span-4 flex justify-end gap-2 pt-3 border-t mt-2">
+              <button type="button" onclick="resetForm()" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg font-medium hover:bg-slate-300">Batal / Reset</button>
+              <button type="submit" id="btn-submit" class="px-5 py-2 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 shadow flex items-center gap-2">
+                <i class="fa-solid fa-floppy-disk"></i> Simpan Transaksi
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: BUKU KAS & EKSPOR ================= -->
+      <section id="tab-laporan" class="tab-content space-y-6 hidden">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 no-print" id="filter-container">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-bold text-xs text-slate-700"><i class="fa-solid fa-filter text-emerald-600 mr-1"></i> Saring Rekapitulasi Kas</h4>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="block text-slate-500 mb-1">Mulai Tanggal</label>
+              <input type="date" id="filter-tgl-mulai" class="w-full p-2 border rounded-lg">
+            </div>
+            <div>
+              <label class="block text-slate-500 mb-1">Sampai Tanggal</label>
+              <input type="date" id="filter-tgl-selesai" class="w-full p-2 border rounded-lg">
+            </div>
+            <div>
+              <label class="block text-slate-500 mb-1">Bulan & Tahun</label>
+              <input type="month" id="filter-bulan" class="w-full p-2 border rounded-lg">
+            </div>
+            <div>
+              <label class="block text-slate-500 mb-1">Jenis Transaksi</label>
+              <select id="filter-jenis" class="w-full p-2 border rounded-lg">
+                <option value="semua">Semua Transaksi</option>
+                <option value="Pemasukan">Penerimaan Saja</option>
+                <option value="Pengeluaran">Pengeluaran Saja</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 mt-3 text-xs">
+            <button onclick="resetFilter()" class="px-3 py-1.5 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 font-semibold">Reset</button>
+            <button onclick="applyFilter()" class="px-4 py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-semibold">Terapkan Filter</button>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex flex-wrap justify-between items-center gap-3 no-print" id="action-export-bar">
+          <div>
+            <h4 class="font-bold text-xs text-slate-800">Cetak & Unduh Laporan Rekapitulasi</h4>
+            <p class="text-[11px] text-slate-500">Tersedia dokumen cetak PDF, Gambar JPG, Slide Presentasi PPT, dan Excel.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button onclick="exportToPDF()" class="px-3 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700 font-semibold flex items-center gap-1.5 shadow">
+              <i class="fa-solid fa-file-pdf"></i> Unduh / Cetak PDF
+            </button>
+            <button onclick="exportToJPG()" class="px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-semibold flex items-center gap-1.5 shadow">
+              <i class="fa-solid fa-file-image"></i> Unduh JPG
+            </button>
+            <button onclick="exportToPPT()" class="px-3 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 font-semibold flex items-center gap-1.5 shadow">
+              <i class="fa-solid fa-file-powerpoint"></i> Unduh PPT
+            </button>
+            <button onclick="exportToExcel()" class="px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-semibold flex items-center gap-1.5 shadow">
+              <i class="fa-solid fa-file-excel"></i> Unduh Excel
+            </button>
+          </div>
+        </div>
+
+        <div id="print-area" class="bg-white p-4 md:p-6 rounded-xl shadow-sm border border-slate-100 overflow-x-auto">
+          <!-- Kop Surat Bersih & Transparan (Tanpa Kotak Hitam) -->
+          <div id="print-header" class="items-center justify-between border-b-2 border-black pb-4 mb-4 gap-4">
+            <div class="w-16 h-16 flex items-center justify-center flex-shrink-0">
+              <img id="print-logo-preview" src="" alt="Logo Cetak" onerror="handleImageError(this, 'logo')" class="max-h-16 max-w-16 object-contain">
+            </div>
+            <div class="text-center flex-1">
+              <h1 id="print-lembaga-nama" class="text-base font-black uppercase text-black">MA'HAD IMAM SYAFI'I SERANG</h1>
+              <p id="print-lembaga-alamat" class="text-xs text-gray-700">Jl. Raya Serang, Banten</p>
+              <h2 class="text-sm font-bold uppercase mt-1 text-black">BUKU KAS UMUM OPERASIONAL DAPUR MBG</h2>
+              <p class="text-[10px] text-gray-500 mt-0.5" id="print-timestamp"></p>
+            </div>
+            <div class="w-16"></div>
+          </div>
+
+          <table id="mainTable" class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-100 border-b text-slate-700 font-bold">
+                <th class="p-2 border text-center">No</th>
+                <th class="p-2 border">Tanggal</th>
+                <th class="p-2 border">Kode Bukti</th>
+                <th class="p-2 border">Jenis</th>
+                <th class="p-2 border">Uraian / Transaksi</th>
+                <th class="p-2 border text-right">Pemasukan</th>
+                <th class="p-2 border text-right">Pengeluaran</th>
+                <th class="p-2 border text-right">Saldo Kas</th>
+                <th class="p-2 border">Metode</th>
+                <th class="p-2 border">Bukti Fisik</th>
+                <th class="p-2 border text-center no-print">Kwitansi / Arsip</th>
+                <th class="p-2 border text-center no-print">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+            <tfoot id="table-foot" class="font-bold bg-slate-50 border-t"></tfoot>
+          </table>
+
+          <div id="pengesahan-container" class="mt-8 pt-4 justify-between text-xs text-center">
+            <div class="w-1/3">
+              <p class="mb-14">Mengetahui,<br><strong>Kepala Sekolah</strong></p>
+              <p id="ttd-nama-kepsek" class="font-bold uppercase">( ............................................ )</p>
+              <p id="ttd-niy-kepsek" class="text-[10px] text-gray-600">NIY. ........................................</p>
+            </div>
+            <div class="w-1/3">
+              <p class="mb-14">Serang, <span id="today-date"></span><br><strong>Bendahara MBG</strong></p>
+              <p id="ttd-nama-bendahara" class="font-bold uppercase">( Dadi Slamet Riyadi )</p>
+              <p id="ttd-niy-bendahara" class="text-[10px] text-gray-600">NIY. ........................................</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 4: PROFIL LEMBAGA & BENDAHARA ================= -->
+      <section id="tab-profil" class="tab-content space-y-6 hidden">
+        <form id="profile-form" onsubmit="event.preventDefault(); saveProfile();" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 space-y-4">
+            <h3 class="text-sm font-bold text-slate-800 border-b pb-2 flex items-center gap-2">
+              <i class="fa-solid fa-school text-emerald-600"></i> Profil Sekolah & Lembaga
+            </h3>
+            <div class="flex items-center gap-4">
+              <!-- Pratinjau Logo Instan -->
+              <div class="w-16 h-16 rounded-xl p-1 bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden shadow-inner flex-shrink-0">
+                <img id="preview-logo-instansi" src="" alt="Logo Sekolah" onerror="handleImageError(this, 'logo')" class="max-h-full max-w-full object-contain">
+              </div>
+              <div class="flex-1">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Unggah Logo Sekolah</label>
+                <input type="file" id="upload-logo-lembaga" accept="image/*" onchange="handleLogoChange(this)" class="w-full text-xs file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emerald-700 file:font-semibold hover:file:bg-emerald-100 cursor-pointer">
+                <span id="logo-status-info" class="text-[10px] text-slate-400 block mt-1">Pratinjau otomatis aktif saat memilih berkas</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lembaga / Sekolah</label>
+              <input type="text" id="prof-nama-lembaga" required class="w-full p-2 border rounded-lg text-xs">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Lengkap</label>
+              <input type="text" id="prof-alamat-lembaga" required class="w-full p-2 border rounded-lg text-xs">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kepala Sekolah (Pemberi Kas)</label>
+              <input type="text" id="prof-nama-kepsek" required class="w-full p-2 border rounded-lg text-xs">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">NIY / NIP Kepala Sekolah</label>
+              <input type="text" id="prof-niy-kepsek" class="w-full p-2 border rounded-lg text-xs">
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 space-y-4 flex flex-col justify-between">
+            <div class="space-y-4">
+              <h3 class="text-sm font-bold text-slate-800 border-b pb-2 flex items-center gap-2">
+                <i class="fa-solid fa-user-shield text-emerald-600"></i> Profil Bendahara MBG
+              </h3>
+              <div class="flex items-center gap-4">
+                <!-- Pratinjau Foto Bendahara Instan -->
+                <div class="w-16 h-16 rounded-full p-0.5 border-2 border-emerald-500 overflow-hidden shadow-inner flex items-center justify-center flex-shrink-0 bg-slate-50">
+                  <img id="preview-foto-bendahara" src="" alt="Foto Bendahara" onerror="handleImageError(this, 'avatar')" class="w-full h-full rounded-full object-cover">
+                </div>
+                <div class="flex-1">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Unggah Foto Bendahara</label>
+                  <input type="file" id="upload-foto-bendahara" accept="image/*" onchange="handleFotoBendaharaChange(this)" class="w-full text-xs file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emerald-700 file:font-semibold hover:file:bg-emerald-100 cursor-pointer">
+                  <span id="foto-status-info" class="text-[10px] text-slate-400 block mt-1">Pratinjau otomatis aktif saat memilih berkas</span>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Bendahara</label>
+                <input type="text" id="prof-nama-bendahara" required class="w-full p-2 border rounded-lg text-xs">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">NIY / NIP Bendahara</label>
+                <input type="text" id="prof-niy-bendahara" class="w-full p-2 border rounded-lg text-xs">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Unit Tenancy / Dapur ID</label>
+                <input type="text" id="prof-tenant-id" required class="w-full p-2 border rounded-lg text-xs font-mono font-bold bg-slate-50">
+              </div>
+            </div>
+
+            <div class="pt-4 border-t">
+              <button type="submit" id="btn-save-profile" class="w-full py-2.5 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-700 active:scale-[0.99] transition shadow flex items-center justify-center gap-2">
+                <i class="fa-solid fa-circle-check"></i> Simpan & Perbarui Profil
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- ================= TAB 5: BACKUP & RESTORE DATA JSON ================= -->
+      <section id="tab-backup" class="tab-content space-y-6 hidden">
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-2">
+              <i class="fa-solid fa-database text-emerald-600"></i> Cadangan & Pemulihan Basis Data (JSON)
+            </h3>
+            <p class="text-xs text-slate-500 mb-6">
+              Amankan pembukuan kas Dapur MBG Anda ke dalam berkas cadangan lokal (.json) secara berkala agar data tetap aman saat berganti perangkat atau saat offline.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="border border-emerald-200 bg-emerald-50/50 p-5 rounded-xl space-y-3 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center gap-2 text-emerald-900 font-bold text-sm">
+                    <i class="fa-solid fa-cloud-arrow-down text-emerald-600"></i>
+                    <h4>Unduh Cadangan (Backup)</h4>
+                  </div>
+                  <p class="text-[11px] text-slate-600 mt-2 leading-relaxed">
+                    Simpan seluruh data transaksi saat ini dan pengaturan profil lembaga ke dalam satu berkas format <strong>.json</strong> di komputer atau ponsel Anda.
+                  </p>
+                </div>
+                <button type="button" onclick="backupDatabaseJSON()" class="w-full py-2.5 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-700 shadow flex items-center justify-center gap-2 mt-4">
+                  <i class="fa-solid fa-download"></i> Unduh File Backup JSON
+                </button>
+              </div>
+
+              <div class="border border-blue-200 bg-blue-50/50 p-5 rounded-xl space-y-3 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center gap-2 text-blue-900 font-bold text-sm">
+                    <i class="fa-solid fa-cloud-arrow-up text-blue-600"></i>
+                    <h4>Pulihkan Data (Restore)</h4>
+                  </div>
+                  <p class="text-[11px] text-slate-600 mt-2 leading-relaxed">
+                    Unggah berkas <strong>.json</strong> yang sudah pernah dicadangkan sebelumnya untuk mengembalikan seluruh catatan mutasi kas dan profil lembaga.
+                  </p>
+                </div>
+                <div>
+                  <label class="w-full py-2.5 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 shadow flex items-center justify-center gap-2 cursor-pointer mt-4">
+                    <i class="fa-solid fa-upload"></i> Pilih File JSON untuk Restore
+                    <input type="file" id="restore_json_file" accept=".json" class="hidden" onchange="restoreDatabaseJSON(event)">
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= MODAL KWITANSI RESMI (STANDAR & THERMAL 58/80MM) ================= -->
+  <div id="kwitansi-modal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div id="kwitansi-card" class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl relative my-auto transition-all">
+      
+      <div id="kwitansi-actions" class="flex flex-wrap justify-between items-center border-b pb-3 mb-4 gap-2 no-print">
+        <h4 class="font-bold text-sm text-slate-800"><i class="fa-solid fa-receipt text-emerald-600 mr-1.5"></i> Kwitansi Kas MBG</h4>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button onclick="printKwitansi('standard')" class="px-2.5 py-1.5 bg-emerald-600 text-white rounded text-xs font-semibold hover:bg-emerald-700 flex items-center gap-1 shadow">
+            <i class="fa-solid fa-print"></i> Standar (A4)
+          </button>
+          <button onclick="printKwitansi('80')" class="px-2.5 py-1.5 bg-slate-800 text-white rounded text-xs font-semibold hover:bg-black flex items-center gap-1 shadow">
+            <i class="fa-solid fa-receipt"></i> Thermal 80mm
+          </button>
+          <button onclick="printKwitansi('58')" class="px-2.5 py-1.5 bg-slate-700 text-white rounded text-xs font-semibold hover:bg-slate-900 flex items-center gap-1 shadow">
+            <i class="fa-solid fa-receipt"></i> Thermal 58mm
+          </button>
+          <button onclick="closeKwitansiModal()" class="px-2.5 py-1 text-slate-500 hover:text-slate-800 font-bold text-lg">&times;</button>
+        </div>
+      </div>
+
+      <div class="kwitansi-box border-2 border-emerald-900 p-5 rounded-xl bg-white space-y-4 text-xs font-sans">
+        <div class="flex items-center justify-between border-b-2 border-emerald-900 pb-3 gap-3">
+          <div class="w-14 h-14 flex items-center justify-center flex-shrink-0">
+            <img id="kwitansi-logo" src="" alt="Logo Kwitansi" onerror="handleImageError(this, 'logo')" class="max-h-14 max-w-14 object-contain">
+          </div>
+          <div class="text-center flex-1">
+            <h2 id="kwitansi-instansi-nama" class="font-black text-sm uppercase text-slate-900 leading-tight">MA'HAD IMAM SYAFI'I SERANG</h2>
+            <p id="kwitansi-instansi-alamat" class="text-[10px] text-slate-600">Dapur Layanan Makanan Bergizi Gratis (MBG)</p>
+            <p class="text-[11px] font-bold text-emerald-800 uppercase tracking-widest mt-1">KWITANSI TANDA TERIMA DANA</p>
+          </div>
+          <div class="text-right font-mono text-[11px]">
+            <span class="text-slate-500 block text-[9px]">NO. BUKTI:</span>
+            <strong id="kw-no-bukti" class="text-emerald-900 font-black">KW-MBG-001</strong>
+          </div>
+        </div>
+
+        <div class="space-y-2 py-1 text-slate-800">
+          <div class="grid grid-cols-4 gap-2 py-1 border-b border-dashed border-slate-200">
+            <span class="font-medium text-slate-500">Telah Diterima Dari</span>
+            <span class="col-span-3 font-bold" id="kw-pihak-penyerah">Kepala Sekolah (Dapur MBG)</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2 py-1 border-b border-dashed border-slate-200">
+            <span class="font-medium text-slate-500">Uang Sejumlah</span>
+            <span class="col-span-3 font-bold italic text-emerald-900 bg-emerald-50 px-2 py-1 rounded leading-relaxed" id="kw-terbilang">Satu Juta Rupiah</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2 py-1 border-b border-dashed border-slate-200">
+            <span class="font-medium text-slate-500">Untuk Keperluan</span>
+            <span class="col-span-3" id="kw-uraian">Operasional penyediaan dan pengolahan bahan dapur MBG sekolah</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2 py-1">
+            <span class="font-medium text-slate-500">Jumlah Nominal</span>
+            <span class="col-span-3 text-base font-black text-slate-900 font-mono" id="kw-nominal">Rp 0</span>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex justify-between items-center text-center text-xs">
+          <div class="w-5/12">
+            <p class="text-[11px] text-slate-600 mb-14">Yang Menyerahkan,<br><strong id="kw-jabatan-penyerah">Kepala Sekolah</strong></p>
+            <p id="kw-ttd-penyerah" class="font-bold uppercase text-slate-900">( ............................................ )</p>
+            <p id="kw-niy-penyerah" class="text-[9px] text-slate-500">NIY. ........................................</p>
+          </div>
+          <div class="w-5/12">
+            <p class="text-[11px] text-slate-600 mb-14">Serang, <span id="kw-tanggal"></span><br>Yang Menerima,<br><strong id="kw-jabatan-penerima">Bendahara MBG</strong></p>
+            <p id="kw-ttd-penerima" class="font-bold uppercase text-slate-900">( Dadi Slamet Riyadi )</p>
+            <p id="kw-niy-penerima" class="text-[9px] text-slate-500">NIY. ........................................</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL PRATINJAU GAMBAR NOTA ================= -->
+  <div id="modal-image" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="p-3 bg-slate-800 text-white flex justify-between items-center text-xs">
+        <h4 id="modal-image-title" class="font-bold">Dokumen Nota Fisik</h4>
+        <button onclick="closeImageModal()" class="text-white hover:text-rose-400 font-bold text-base">&times;</button>
+      </div>
+      <div class="p-4 flex items-center justify-center bg-slate-100 max-h-[70vh] overflow-auto">
+        <img id="modal-image-src" src="" class="max-w-full max-h-[60vh] object-contain rounded border">
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL AMBIL FOTO KAMERA LANGSUNG ================= -->
+  <div id="camera-modal" class="fixed inset-0 bg-black/85 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="p-3.5 bg-slate-900 text-white flex justify-between items-center text-xs">
+        <h4 class="font-bold flex items-center gap-2"><i class="fa-solid fa-camera text-emerald-400"></i> Ambil Foto Nota Belanja</h4>
+        <button onclick="closeCameraModal()" class="text-slate-400 hover:text-white font-bold text-lg">&times;</button>
+      </div>
+      <div class="p-3 bg-black flex flex-col items-center justify-center relative">
+        <video id="camera-stream" autoplay playsinline class="w-full max-h-80 object-cover rounded-lg bg-slate-800"></video>
+        <canvas id="camera-canvas" class="hidden"></canvas>
+      </div>
+      <div class="p-3.5 bg-slate-50 flex justify-between items-center gap-2">
+        <button type="button" onclick="closeCameraModal()" class="px-3 py-2 bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-300">Batal</button>
+        <button type="button" onclick="captureCameraPhoto()" class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-700 flex items-center gap-1.5 shadow">
+          <i class="fa-solid fa-circle-dot"></i> Ambil Foto Nota
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL LOGIN & MULTI-AKUN & DATABASE ================= -->
+  <div id="modal-auth" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-users-gear text-emerald-600 text-base"></i>
+          <h4 class="font-bold text-sm text-slate-800">Manajemen Pengguna & Database</h4>
+        </div>
+        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Pilih Peran Pengguna Aktif</label>
+          <select id="auth-role-select" onchange="handleRoleSwitch()" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="bendahara">Bendahara MBG (Akses Penuh: Input, Edit, Hapus, Profil, Backup)</option>
+            <option value="kepsek">Kepala Sekolah (Akses Verifikasi: Tinjau BKU, Kwitansi & Ekspor)</option>
+            <option value="petugas">Petugas Dapur (Akses Catat: Input Transaksi Bahan & Cek Saldo)</option>
+          </select>
+        </div>
+
+        <div id="auth-pin-container" class="hidden">
+          <label class="block font-semibold text-slate-700 mb-1">PIN Keamanan (Opsional)</label>
+          <input type="password" id="auth-pin-input" placeholder="Masukkan PIN keamanan jika disetel" class="w-full p-2 border rounded-lg">
+        </div>
+
+        <div class="border-t pt-3 space-y-2">
+          <h5 class="font-bold text-slate-700 flex items-center gap-1.5">
+            <i class="fa-solid fa-cloud text-blue-600"></i> Mode Penyimpanan Database
+          </h5>
+          <p class="text-[11px] text-slate-500">
+            Aplikasi secara cerdas menggunakan mode <strong>Hybrid Cloud & Offline First</strong>: Data otomatis tersinkron ke Firebase Firestore saat online, dan tetap 100% aman tersimpan di LocalStorage & IndexedDB saat offline.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 border-t pt-3">
+        <button type="button" onclick="closeAuthModal()" class="px-3 py-1.5 bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">Tutup</button>
+        <button type="button" onclick="applyUserRole()" class="px-4 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-700 shadow">Terapkan Akun</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST NOTIFIKASI CONTAINER ================= -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ================= JAVASCRIPT LENGKAP ================= -->
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAOb_kdayiIVDowx491CqIsjNKFlC-0FYg",
+      authDomain: "si-mbg-5b1c5.firebaseapp.com",
+      projectId: "si-mbg-5b1c5",
+      storageBucket: "si-mbg-5b1c5.firebasestorage.app",
+      messagingSenderId: "965915066661",
+      appId: "1:965915066661:web:f2f127e326330345175acc"
+    };
+
+    // Placeholder Vektor Bersih saat Gambar Belum Dimuat / Offline
+    const DEFAULT_LOGO_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23047857'/><path d='M50 20 L75 35 L75 65 L50 80 L25 65 L25 35 Z' fill='%23ffffff' opacity='0.9'/><text x='50' y='55' font-size='13' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23047857'>MBG</text></svg>";
+    const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%2310b981'/><circle cx='50' cy='38' r='20' fill='%23ffffff'/><path d='M20 85 C20 62 35 56 50 56 C65 56 80 62 80 85 Z' fill='%23ffffff'/></svg>";
+
+    window.state = [];
+    window.filteredState = [];
+    window.firestoreDb = null;
+    window.currentTab = 'dashboard';
+    window.currentUserRole = 'bendahara'; // bendahara | kepsek | petugas
+    let cameraMediaStream = null;
+    let barChartInstance = null;
+    let pieChartInstance = null;
+
+    // Objek Profil Utama
+    let profileData = {
+      namaLembaga: "MA'HAD IMAM SYAFI'I SERANG",
+      alamatLembaga: "Jl. Raya Serang, Banten",
+      logoLembaga: DEFAULT_LOGO_SVG,
+      namaKepsek: "Ustadz Pembina, M.Pd",
+      niyKepsek: "2026.01.001",
+      namaBendahara: "Dadi Slamet Riyadi",
+      niyBendahara: "2026.02.002",
+      fotoBendahara: DEFAULT_AVATAR_SVG,
+      tenantId: "MBG-MIAS"
+    };
+
+    // Variabel Sementara Pratinjau Gambar Langsung
+    let tempLogoBase64 = null;
+    let tempFotoBase64 = null;
+
+    function handleImageError(imgEl, type) {
+      imgEl.onerror = null;
+      imgEl.src = type === 'logo' ? DEFAULT_LOGO_SVG : DEFAULT_AVATAR_SVG;
+    }
+
+    // -------------------------------------------------------------
+    // TOAST NOTIFIKASI INTERAKTIF
+    // -------------------------------------------------------------
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `animate-toast pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl text-xs font-semibold text-white ${
+        type === 'success' ? 'bg-emerald-600 border border-emerald-500' :
+        type === 'error' ? 'bg-rose-600 border border-rose-500' :
+        'bg-slate-800 border border-slate-700'
+      }`;
+
+      const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-triangle-exclamation' : 'fa-info-circle';
+      toast.innerHTML = `<i class="fa-solid ${icon} text-sm"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100%)';
+        toast.style.transition = 'all 0.3s ease-out';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // -------------------------------------------------------------
+    // SINKRONISASI KETAT TERBILANG RUPIAH
+    // -------------------------------------------------------------
+    function terbilangRupiah(nominal) {
+      const n = Math.floor(Math.abs(Number(nominal) || 0));
+      if (n === 0) return "Nol Rupiah";
+
+      const satuan = ["", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", "Sebelas"];
+
+      function bilang(x) {
+        if (x < 12) return satuan[x];
+        if (x < 20) return bilang(x - 10) + " Belas";
+        if (x < 100) return bilang(Math.floor(x / 10)) + " Puluh" + (x % 10 !== 0 ? " " + bilang(x % 10) : "");
+        if (x < 200) return "Seratus" + (x % 100 !== 0 ? " " + bilang(x % 100) : "");
+        if (x < 1000) return bilang(Math.floor(x / 100)) + " Ratus" + (x % 100 !== 0 ? " " + bilang(x % 100) : "");
+        if (x < 2000) return "Seribu" + (x % 1000 !== 0 ? " " + bilang(x % 1000) : "");
+        if (x < 1000000) return bilang(Math.floor(x / 1000)) + " Ribu" + (x % 1000 !== 0 ? " " + bilang(x % 1000) : "");
+        if (x < 1000000000) return bilang(Math.floor(x / 1000000)) + " Juta" + (x % 1000000 !== 0 ? " " + bilang(x % 1000000) : "");
+        if (x < 1000000000000) return bilang(Math.floor(x / 1000000000)) + " Miliar" + (x % 1000000000 !== 0 ? " " + bilang(x % 1000000000) : "");
+        return bilang(Math.floor(x / 1000000000000)) + " Triliun" + (x % 1000000000000 !== 0 ? " " + bilang(x % 1000000000000) : "");
+      }
+
+      return bilang(n).trim() + " Rupiah";
+    }
+
+    // -------------------------------------------------------------
+    // FORMAT NOMINAL RIBUAN OTOMATIS & SHORTCUT
+    // -------------------------------------------------------------
+    function formatRibuanString(str) {
+      if (str === null || str === undefined || str === '') return '0';
+      const clean = str.toString().replace(/[^0-9]/g, '');
+      if (!clean) return '0';
+      return clean.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function formatNominalInput(el) {
+      const clean = el.value.replace(/[^0-9]/g, '');
+      const num = clean ? parseInt(clean, 10) : 0;
+      document.getElementById('nominal').value = num;
+      el.value = clean ? formatRibuanString(clean) : '';
+    }
+
+    function addNominalShortcut(extra) {
+      const current = parseInt(document.getElementById('nominal').value, 10) || 0;
+      const total = current + extra;
+      document.getElementById('nominal').value = total;
+      document.getElementById('nominal_display').value = formatRibuanString(total);
+    }
+
+    function clearNominalInput() {
+      document.getElementById('nominal').value = 0;
+      document.getElementById('nominal_display').value = '';
+    }
+
+    // -------------------------------------------------------------
+    // KODE BUKTI AUTO-GENERATE OTOMATIS
+    // Format: [KODE_BUKTI]-MBG-[YYMM]-[001]
+    // -------------------------------------------------------------
+    function autoGenerateKodeBukti() {
+      const tanggalInput = document.getElementById('tanggal').value || new Date().toISOString().split('T')[0];
+      const jenisBukti = document.getElementById('jenis_bukti').value || 'KW';
+      
+      const dateParts = tanggalInput.split('-');
+      const yymm = (dateParts[0] ? dateParts[0].slice(2) : '26') + (dateParts[1] || '01');
+      const prefix = `${jenisBukti}-MBG-${yymm}-`;
+
+      let maxSeq = 0;
+      window.state.forEach(item => {
+        if (item.kode_bukti && item.kode_bukti.startsWith(prefix)) {
+          const seqNum = parseInt(item.kode_bukti.replace(prefix, ''), 10);
+          if (!isNaN(seqNum) && seqNum > maxSeq) {
+            maxSeq = seqNum;
+          }
+        }
+      });
+
+      const nextSeq = String(maxSeq + 1).padStart(3, '0');
+      const generatedCode = `${prefix}${nextSeq}`;
+      document.getElementById('kode_bukti').value = generatedCode;
+    }
+
+    function handleJenisTransaksiChange() {
+      const jenis = document.getElementById('jenis_transaksi').value;
+      const selectBukti = document.getElementById('jenis_bukti');
+      if (jenis === 'Pemasukan') {
+        selectBukti.value = 'KW';
+      } else {
+        selectBukti.value = 'BKK';
+      }
+      autoGenerateKodeBukti();
+    }
+
+    // -------------------------------------------------------------
+    // INDEXED-DB ASSETS LOCAL DATABASE (GAMBAR NOTA & PROFIL)
+    // -------------------------------------------------------------
+    const IDB_NAME = 'SI_MBG_ASSETS_DB';
+    const IDB_STORE = 'images_store';
+
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function setIDB(key, val) {
+      try {
+        const db = await openIDB();
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(val, key);
+        return new Promise((res) => { tx.oncomplete = () => res(true); });
+      } catch (err) {
+        console.warn('IDB put error:', err);
+      }
+    }
+
+    async function getIDB(key) {
+      try {
+        const db = await openIDB();
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(key);
+        return new Promise((res) => { req.onsuccess = () => res(req.result); });
+      } catch (err) {
+        return null;
+      }
+    }
+
+    // Kompresi Gambar Andal Tanpa Resiko Macet & Menjaga Transparansi PNG
+    function compressImage(file, maxWidth, maxHeight, quality) {
+      return new Promise((resolve) => {
+        if (!file) {
+          resolve('');
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onerror = () => resolve('');
+        reader.onload = function(event) {
+          const src = event.target.result;
+          const img = new Image();
+          img.onerror = () => resolve(src);
+          img.onload = function() {
+            try {
+              const canvas = document.createElement('canvas');
+              let width = img.width;
+              let height = img.height;
+
+              if (width > height) {
+                if (width > maxWidth) {
+                  height = Math.round((height * maxWidth) / width);
+                  width = maxWidth;
+                }
+              } else {
+                if (height > maxHeight) {
+                  width = Math.round((width * maxHeight) / height);
+                  height = maxHeight;
+                }
+              }
+
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+
+              const isPng = file.type === 'image/png';
+              if (!isPng) {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, width, height);
+              }
+              ctx.drawImage(img, 0, 0, width, height);
+
+              const mimeType = isPng ? 'image/png' : 'image/jpeg';
+              const compressed = canvas.toDataURL(mimeType, isPng ? undefined : quality);
+              resolve(compressed);
+            } catch (err) {
+              console.warn('Kompresi canvas gagal, menggunakan berkas asli:', err);
+              resolve(src);
+            }
+          };
+          img.src = src;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // -------------------------------------------------------------
+    // PRATINJAU GAMBAR PROFIL INSTAN SAAT PILIH FILE
+    // -------------------------------------------------------------
+    function handleLogoChange(input) {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          tempLogoBase64 = e.target.result;
+          const preview = document.getElementById('preview-logo-instansi');
+          if (preview) {
+            preview.src = tempLogoBase64;
+          }
+          const info = document.getElementById('logo-status-info');
+          if (info) {
+            info.innerText = `✓ Berkas terpilih: ${file.name} (${Math.round(file.size / 1024)} KB)`;
+            info.className = 'text-[10px] text-emerald-600 font-semibold block mt-1';
+          }
+          showToast('Pratinjau logo telah dipilih. Klik "Simpan & Perbarui Profil" untuk menyimpan permanen.');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function handleFotoBendaharaChange(input) {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          tempFotoBase64 = e.target.result;
+          const preview = document.getElementById('preview-foto-bendahara');
+          if (preview) {
+            preview.src = tempFotoBase64;
+          }
+          const info = document.getElementById('foto-status-info');
+          if (info) {
+            info.innerText = `✓ Berkas terpilih: ${file.name} (${Math.round(file.size / 1024)} KB)`;
+            info.className = 'text-[10px] text-emerald-600 font-semibold block mt-1';
+          }
+          showToast('Pratinjau foto bendahara dipilih. Klik "Simpan & Perbarui Profil" untuk menyimpan permanen.');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    // -------------------------------------------------------------
+    // PENANGANAN KAMERA YANG AMAN & BERSIH
+    // -------------------------------------------------------------
+    async function openCameraModal() {
+      const modal = document.getElementById('camera-modal');
+      const video = document.getElementById('camera-stream');
+      modal.classList.remove('hidden');
+
+      try {
+        cameraMediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        video.srcObject = cameraMediaStream;
+      } catch (err) {
+        console.warn('Gagal akses kamera environment, mencoba default kamera:', err);
+        try {
+          cameraMediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          video.srcObject = cameraMediaStream;
+        } catch (e) {
+          alert('Tidak dapat mengakses kamera perangkat. Harap izinkan akses kamera di peramban Anda.');
+          closeCameraModal();
+        }
+      }
+    }
+
+    function closeCameraModal() {
+      const modal = document.getElementById('camera-modal');
+      const video = document.getElementById('camera-stream');
+      if (cameraMediaStream) {
+        cameraMediaStream.getTracks().forEach(track => {
+          try { track.stop(); } catch(e){}
+        });
+        cameraMediaStream = null;
+      }
+      if (video) video.srcObject = null;
+      modal.classList.add('hidden');
+    }
+
+    function captureCameraPhoto() {
+      const video = document.getElementById('camera-stream');
+      const canvas = document.getElementById('camera-canvas');
+      if (!video || !video.videoWidth) {
+        alert('Kamera belum siap, silakan tunggu sebentar.');
+        return;
+      }
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const capturedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+      document.getElementById('arsip_base64').value = capturedBase64;
+      document.getElementById('kamera-foto-indicator').classList.remove('hidden');
+
+      closeCameraModal();
+      showToast('Foto bukti nota berhasil diambil dari kamera!');
+    }
+
+    // -------------------------------------------------------------
+    // MANAJEMEN TAB NAVIGASI
+    // -------------------------------------------------------------
+    function switchTab(tabId) {
+      window.currentTab = tabId;
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-emerald-800', 'text-white', 'shadow');
+        btn.classList.add('text-emerald-100');
+      });
+
+      const activeSection = document.getElementById(`tab-${tabId}`);
+      if (activeSection) activeSection.classList.remove('hidden');
+
+      const activeNav = document.getElementById(`nav-${tabId}`);
+      if (activeNav) {
+        activeNav.classList.add('bg-emerald-800', 'text-white', 'shadow');
+        activeNav.classList.remove('text-emerald-100');
+      }
+
+      if (tabId === 'dashboard') {
+        renderCharts();
+      } else if (tabId === 'transaksi') {
+        if (!document.getElementById('edit-id').value) {
+          autoGenerateKodeBukti();
+        }
+      } else if (tabId === 'profil') {
+        renderProfileToUI();
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      sidebar.classList.toggle('-translate-x-full');
+      overlay.classList.toggle('hidden');
+    }
+
+    // -------------------------------------------------------------
+    // MANAJEMEN PENYIMPANAN FORM TRANSAKSI & RESET BERSIH
+    // -------------------------------------------------------------
+    function resetForm() {
+      document.getElementById('transaksi-form').reset();
+      document.getElementById('edit-id').value = '';
+      document.getElementById('nominal').value = 0;
+      document.getElementById('nominal_display').value = '';
+      document.getElementById('arsip_base64').value = '';
+      document.getElementById('edit-indicator').classList.add('hidden');
+      document.getElementById('kamera-foto-indicator').classList.add('hidden');
+      document.getElementById('form-title').innerText = 'Form Mutasi Kas MBG';
+      document.getElementById('btn-submit').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Transaksi';
+
+      document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
+      autoGenerateKodeBukti();
+    }
+
+    async function saveTransaksi() {
+      const editId = document.getElementById('edit-id').value;
+      const tanggal = document.getElementById('tanggal').value;
+      const jenis_transaksi = document.getElementById('jenis_transaksi').value;
+      const jenis_bukti = document.getElementById('jenis_bukti').value;
+      const kode_bukti = document.getElementById('kode_bukti').value;
+      const uraian = document.getElementById('uraian').value.trim();
+      const sumber_penerima = document.getElementById('sumber_penerima').value.trim();
+      const nominal = parseInt(document.getElementById('nominal').value, 10) || 0;
+      const metode = document.getElementById('metode').value;
+      const status_bukti = document.getElementById('status_bukti').value;
+      const lokasi_arsip = document.getElementById('lokasi_arsip').value.trim();
+      let arsip_base64 = document.getElementById('arsip_base64').value;
+
+      if (!tanggal || !uraian || !sumber_penerima || nominal <= 0) {
+        alert('Mohon lengkapi formulir! Pastikan tanggal, uraian, pihak, dan nominal diisi dengan benar.');
+        return;
+      }
+
+      const fileInput = document.getElementById('arsip_file');
+      if (fileInput.files && fileInput.files[0]) {
+        arsip_base64 = await compressImage(fileInput.files[0], 1200, 1200, 0.75);
+      }
+
+      const id = editId || 'mbg_' + Date.now();
+      const existingItem = editId ? window.state.find(item => item.id === editId) : null;
+      const nowTs = Date.now();
+      const nowIso = new Date(nowTs).toISOString();
+      const newTransaction = {
+        id,
+        tanggal,
+        jenis_transaksi,
+        jenis_bukti,
+        kode_bukti,
+        uraian,
+        sumber_penerima,
+        nominal,
+        metode,
+        status_bukti,
+        lokasi_arsip,
+        arsip_base64: arsip_base64 || '',
+        inputTimestamp: (existingItem && existingItem.inputTimestamp) ? existingItem.inputTimestamp : nowTs,
+        createdAt: (existingItem && existingItem.createdAt) ? existingItem.createdAt : nowIso,
+        updatedAt: nowIso
+      };
+
+      if (editId) {
+        const index = window.state.findIndex(item => item.id === editId);
+        if (index !== -1) {
+          window.state[index] = newTransaction;
+          showToast(`Transaksi ${kode_bukti} berhasil diperbarui!`, 'success');
+        }
+      } else {
+        window.state.push(newTransaction);
+        showToast(`Transaksi ${kode_bukti} senilai Rp ${formatRibuanString(nominal)} berhasil disimpan!`, 'success');
+      }
+
+      if (arsip_base64) {
+        setIDB('img_' + id, arsip_base64);
+      }
+
+      saveToLocalStorage();
+      syncToFirestore(newTransaction);
+      resetForm();
+
+      applyFilter();
+      updateDashboardStats();
+      renderCharts();
+    }
+
+    function editTransaksi(id) {
+      const item = window.state.find(t => t.id === id);
+      if (!item) return;
+
+      switchTab('transaksi');
+      document.getElementById('edit-id').value = item.id;
+      document.getElementById('tanggal').value = item.tanggal;
+      document.getElementById('jenis_transaksi').value = item.jenis_transaksi;
+      document.getElementById('jenis_bukti').value = item.jenis_bukti || 'KW';
+      document.getElementById('kode_bukti').value = item.kode_bukti;
+      document.getElementById('uraian').value = item.uraian;
+      document.getElementById('sumber_penerima').value = item.sumber_penerima;
+      document.getElementById('nominal').value = item.nominal;
+      document.getElementById('nominal_display').value = formatRibuanString(item.nominal);
+      document.getElementById('metode').value = item.metode || 'cash';
+      document.getElementById('status_bukti').value = item.status_bukti || 'ada';
+      document.getElementById('lokasi_arsip').value = item.lokasi_arsip || '';
+      document.getElementById('arsip_base64').value = item.arsip_base64 || '';
+
+      document.getElementById('edit-indicator').classList.remove('hidden');
+      document.getElementById('form-title').innerText = 'Edit Mutasi Kas MBG';
+      document.getElementById('btn-submit').innerHTML = '<i class="fa-solid fa-check-double"></i> Perbarui Transaksi';
+
+      if (item.arsip_base64) {
+        document.getElementById('kamera-foto-indicator').classList.remove('hidden');
+      } else {
+        document.getElementById('kamera-foto-indicator').classList.add('hidden');
+      }
+    }
+
+    function deleteTransaksi(id) {
+      if (window.currentUserRole === 'petugas') {
+        alert('Peran Petugas Dapur tidak memiliki akses untuk menghapus transaksi.');
+        return;
+      }
+
+      const item = window.state.find(t => t.id === id);
+      if (!confirm(`Apakah Anda yakin ingin menghapus transaksi ${item ? item.kode_bukti : ''}?`)) {
+        return;
+      }
+
+      window.state = window.state.filter(t => t.id !== id);
+      saveToLocalStorage();
+
+      if (window.firestoreDb) {
+        try {
+          window.firestoreDb.collection('tenants').doc(profileData.tenantId).collection('transaksi').doc(id).delete();
+        } catch(e) {
+          console.warn('Firestore delete error:', e);
+        }
+      }
+
+      showToast('Transaksi berhasil dihapus.', 'error');
+      applyFilter();
+      updateDashboardStats();
+      renderCharts();
+    }
+
+    // -------------------------------------------------------------
+    // SINKRONISASI REAL-TIME KE DASHBOARD & TABEL
+    // -------------------------------------------------------------
+    function updateDashboardStats() {
+      let totalMasuk = 0;
+      let totalKeluar = 0;
+      let buktiAda = 0;
+
+      window.state.forEach(item => {
+        const nom = Number(item.nominal) || 0;
+        if (item.jenis_transaksi === 'Pemasukan') {
+          totalMasuk += nom;
+        } else {
+          totalKeluar += nom;
+        }
+
+        if (item.status_bukti === 'ada' || item.arsip_base64) {
+          buktiAda++;
+        }
+      });
+
+      const saldo = totalMasuk - totalKeluar;
+      const persentaseBukti = window.state.length ? Math.round((buktiAda / window.state.length) * 100) : 0;
+
+      document.getElementById('stat-pemasukan').innerText = 'Rp ' + formatRibuanString(totalMasuk);
+      document.getElementById('stat-pengeluaran').innerText = 'Rp ' + formatRibuanString(totalKeluar);
+      document.getElementById('stat-saldo').innerText = 'Rp ' + formatRibuanString(saldo);
+      document.getElementById('stat-bukti').innerText = persentaseBukti + '%';
+
+      const alertMinus = document.getElementById('alert-minus');
+      const cardSaldo = document.getElementById('card-saldo');
+      const statSaldo = document.getElementById('stat-saldo');
+
+      if (saldo < 0) {
+        alertMinus.classList.remove('hidden');
+        statSaldo.classList.remove('text-slate-800', 'text-emerald-600');
+        statSaldo.classList.add('text-rose-600');
+        cardSaldo.classList.remove('border-l-blue-500', 'border-l-emerald-500');
+        cardSaldo.classList.add('border-l-rose-500');
+      } else {
+        alertMinus.classList.add('hidden');
+        statSaldo.classList.remove('text-rose-600');
+        statSaldo.classList.add('text-slate-800');
+        cardSaldo.classList.remove('border-l-rose-500');
+        cardSaldo.classList.add('border-l-blue-500');
+      }
+    }
+
+    function renderCharts() {
+      const monthlyMap = {};
+      window.state.forEach(item => {
+        const key = item.tanggal ? item.tanggal.slice(0, 7) : '2026-01';
+        if (!monthlyMap[key]) monthlyMap[key] = { masuk: 0, keluar: 0 };
+        const nom = Number(item.nominal) || 0;
+        if (item.jenis_transaksi === 'Pemasukan') {
+          monthlyMap[key].masuk += nom;
+        } else {
+          monthlyMap[key].keluar += nom;
+        }
+      });
+
+      const labels = Object.keys(monthlyMap).sort();
+      const dataMasuk = labels.map(k => monthlyMap[k].masuk);
+      const dataKeluar = labels.map(k => monthlyMap[k].keluar);
+
+      const barCanvas = document.getElementById('barChart');
+      if (barCanvas) {
+        if (barChartInstance) barChartInstance.destroy();
+        barChartInstance = new Chart(barCanvas, {
+          type: 'bar',
+          data: {
+            labels: labels.length ? labels : ['Bulan Ini'],
+            datasets: [
+              { label: 'Penerimaan (Kas Masuk)', data: dataMasuk.length ? dataMasuk : [0], backgroundColor: '#10b981', borderRadius: 6 },
+              { label: 'Pengeluaran (Belanja)', data: dataKeluar.length ? dataKeluar : [0], backgroundColor: '#f43f5e', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top', labels: { font: { size: 11 } } } },
+            scales: {
+              y: {
+                ticks: {
+                  callback: (v) => 'Rp ' + (v >= 1000000 ? (v / 1000000) + 'jt' : v)
+                }
+              }
+            }
+          }
+        });
+      }
+
+      const pieCanvas = document.getElementById('pieChart');
+      if (pieCanvas) {
+        if (pieChartInstance) pieChartInstance.destroy();
+        let sumMasuk = 0, sumKeluar = 0;
+        window.state.forEach(i => {
+          const nom = Number(i.nominal) || 0;
+          if (i.jenis_transaksi === 'Pemasukan') sumMasuk += nom; else sumKeluar += nom;
+        });
+
+        pieChartInstance = new Chart(pieCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: ['Pemasukan', 'Pengeluaran'],
+            datasets: [{
+              data: (sumMasuk || sumKeluar) ? [sumMasuk, sumKeluar] : [1, 1],
+              backgroundColor: ['#10b981', '#f43f5e'],
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }
+          }
+        });
+      }
+    }
+
+    // -------------------------------------------------------------
+    // PENYARINGAN & RENDERING TABEL BUKU KAS UMUM (BKU)
+    // -------------------------------------------------------------
+    function applyFilter() {
+      const tglMulai = document.getElementById('filter-tgl-mulai').value;
+      const tglSelesai = document.getElementById('filter-tgl-selesai').value;
+      const filterBulan = document.getElementById('filter-bulan').value;
+      const filterJenis = document.getElementById('filter-jenis').value;
+
+      window.filteredState = window.state.filter(item => {
+        if (tglMulai && item.tanggal < tglMulai) return false;
+        if (tglSelesai && item.tanggal > tglSelesai) return false;
+        if (filterBulan && !item.tanggal.startsWith(filterBulan)) return false;
+        if (filterJenis !== 'semua' && item.jenis_transaksi !== filterJenis) return false;
+        return true;
+      });
+
+      // Urutkan murni berdasarkan urutan input: transaksi yang terakhir diinput selalu berada di nomor terakhir paling bawah (baik pemasukan maupun pengeluaran)
+      window.filteredState.sort((a, b) => {
+        const timeA = Number(a.inputTimestamp) || (a.id && a.id.startsWith('mbg_') ? parseInt(a.id.replace('mbg_', ''), 10) : 0) || 0;
+        const timeB = Number(b.inputTimestamp) || (b.id && b.id.startsWith('mbg_') ? parseInt(b.id.replace('mbg_', ''), 10) : 0) || 0;
+        return timeA - timeB;
+      });
+      renderTable();
+    }
+
+    function resetFilter() {
+      document.getElementById('filter-tgl-mulai').value = '';
+      document.getElementById('filter-tgl-selesai').value = '';
+      document.getElementById('filter-bulan').value = '';
+      document.getElementById('filter-jenis').value = 'semua';
+      applyFilter();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('table-body');
+      const tfoot = document.getElementById('table-foot');
+      tbody.innerHTML = '';
+
+      if (!window.filteredState.length) {
+        tbody.innerHTML = `<tr><td colspan="12" class="p-4 text-center text-slate-400 italic">Belum ada data transaksi yang tercatat.</td></tr>`;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      let runningSaldo = 0;
+      let totalPemasukan = 0;
+      let totalPengeluaran = 0;
+
+      window.filteredState.forEach((item, index) => {
+        const nom = Number(item.nominal) || 0;
+        let masuk = 0;
+        let keluar = 0;
+
+        if (item.jenis_transaksi === 'Pemasukan') {
+          masuk = nom;
+          runningSaldo += nom;
+          totalPemasukan += nom;
+        } else {
+          keluar = nom;
+          runningSaldo -= nom;
+          totalPengeluaran += nom;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = index % 2 === 0 ? 'bg-white hover:bg-slate-50' : 'bg-slate-50/70 hover:bg-slate-100/70';
+
+        tr.innerHTML = `
+          <td class="p-2 border text-center font-mono">${index + 1}</td>
+          <td class="p-2 border whitespace-nowrap">${item.tanggal}</td>
+          <td class="p-2 border font-mono font-bold text-emerald-800">${item.kode_bukti || '-'}</td>
+          <td class="p-2 border">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${item.jenis_transaksi === 'Pemasukan' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+              ${item.jenis_transaksi}
+            </span>
+          </td>
+          <td class="p-2 border max-w-xs break-words">
+            <div class="font-medium text-slate-800">${item.uraian}</div>
+            <div class="text-[10px] text-slate-500">Pihak: ${item.sumber_penerima || '-'}</div>
+          </td>
+          <td class="p-2 border text-right font-mono font-semibold text-emerald-700">${masuk ? 'Rp ' + formatRibuanString(masuk) : '-'}</td>
+          <td class="p-2 border text-right font-mono font-semibold text-rose-700">${keluar ? 'Rp ' + formatRibuanString(keluar) : '-'}</td>
+          <td class="p-2 border text-right font-mono font-bold ${runningSaldo < 0 ? 'text-rose-600' : 'text-slate-900'}">Rp ${formatRibuanString(runningSaldo)}</td>
+          <td class="p-2 border uppercase text-[10px] text-slate-600">${item.metode || 'cash'}</td>
+          <td class="p-2 border text-center">
+            <span class="px-1.5 py-0.5 rounded text-[10px] ${item.status_bukti === 'ada' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'}">
+              ${item.status_bukti || 'ada'}
+            </span>
+          </td>
+          <td class="p-2 border text-center no-print">
+            <div class="flex items-center justify-center gap-1">
+              <button onclick='openKwitansiModalById("${item.id}")' class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[10px] font-semibold flex items-center gap-1 shadow-sm" title="Buka & Cetak Kwitansi">
+                <i class="fa-solid fa-receipt"></i> Kwitansi
+              </button>
+              ${item.arsip_base64 ? `
+                <button onclick='openImageModal("${item.id}")' class="px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-[10px] font-semibold flex items-center gap-1 shadow-sm" title="Lihat Foto Bukti">
+                  <i class="fa-solid fa-image"></i> Nota
+                </button>
+              ` : ''}
+            </div>
+          </td>
+          <td class="p-2 border text-center no-print">
+            <div class="flex items-center justify-center gap-1.5">
+              <button onclick='editTransaksi("${item.id}")' class="text-amber-600 hover:text-amber-800 p-1" title="Edit Transaksi">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </button>
+              <button onclick='deleteTransaksi("${item.id}")' class="text-rose-600 hover:text-rose-800 p-1" title="Hapus Transaksi">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tfoot.innerHTML = `
+        <tr class="bg-slate-100 text-slate-900">
+          <td colspan="5" class="p-2.5 border text-right font-black uppercase text-xs">Total Mutasi & Saldo Akhir:</td>
+          <td class="p-2.5 border text-right font-mono font-black text-emerald-800 text-xs">Rp ${formatRibuanString(totalPemasukan)}</td>
+          <td class="p-2.5 border text-right font-mono font-black text-rose-800 text-xs">Rp ${formatRibuanString(totalPengeluaran)}</td>
+          <td class="p-2.5 border text-right font-mono font-black ${runningSaldo < 0 ? 'text-rose-600' : 'text-slate-900'} text-xs">Rp ${formatRibuanString(runningSaldo)}</td>
+          <td colspan="4" class="p-2.5 border no-print"></td>
+        </tr>
+      `;
+
+      const now = new Date();
+      document.getElementById('print-timestamp').innerText = `Dicetak pada: ${now.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} pk ${now.toLocaleTimeString('id-ID')}`;
+      document.getElementById('today-date').innerText = now.toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    // -------------------------------------------------------------
+    // MODAL KWITANSI DENGAN SINKRONISASI KETAT NOMINAL & TERBILANG
+    // -------------------------------------------------------------
+    function openKwitansiModalById(id) {
+      const item = window.state.find(t => t.id === id);
+      if (!item) return;
+
+      const modal = document.getElementById('kwitansi-modal');
+      const nominalNum = parseInt(item.nominal, 10) || 0;
+
+      document.getElementById('kw-no-bukti').innerText = item.kode_bukti || 'KW-MBG-001';
+      document.getElementById('kw-pihak-penyerah').innerText = item.sumber_penerima || 'Kepala Sekolah (Dapur MBG)';
+      document.getElementById('kw-uraian').innerText = item.uraian || 'Operasional penyediaan dan pengolahan bahan dapur MBG sekolah';
+      
+      document.getElementById('kw-nominal').innerText = 'Rp ' + formatRibuanString(nominalNum);
+      document.getElementById('kw-terbilang').innerText = terbilangRupiah(nominalNum);
+
+      document.getElementById('kw-tanggal').innerText = item.tanggal || new Date().toISOString().split('T')[0];
+      
+      if (item.jenis_transaksi === 'Pemasukan') {
+        document.getElementById('kw-jabatan-penyerah').innerText = 'Kepala Sekolah (Pemberi Dana)';
+        document.getElementById('kw-ttd-penyerah').innerText = `( ${profileData.namaKepsek} )`;
+        document.getElementById('kw-niy-penyerah').innerText = `NIY. ${profileData.niyKepsek}`;
+
+        document.getElementById('kw-jabatan-penerima').innerText = 'Bendahara MBG (Penerima Dana)';
+        document.getElementById('kw-ttd-penerima').innerText = `( ${profileData.namaBendahara} )`;
+        document.getElementById('kw-niy-penerima').innerText = `NIY. ${profileData.niyBendahara}`;
+      } else {
+        document.getElementById('kw-jabatan-penyerah').innerText = 'Bendahara MBG (Pembayar Belanja)';
+        document.getElementById('kw-ttd-penyerah').innerText = `( ${profileData.namaBendahara} )`;
+        document.getElementById('kw-niy-penyerah').innerText = `NIY. ${profileData.niyBendahara}`;
+
+        document.getElementById('kw-jabatan-penerima').innerText = 'Penyedia / Toko / Dapur';
+        document.getElementById('kw-ttd-penerima').innerText = `( ${item.sumber_penerima} )`;
+        document.getElementById('kw-niy-penerima').innerText = '-';
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeKwitansiModal() {
+      document.getElementById('kwitansi-modal').classList.add('hidden');
+      document.body.classList.remove('printing-kwitansi-standard', 'printing-kwitansi-58', 'printing-kwitansi-80', 'printing-report');
+    }
+
+    function printKwitansi(mode) {
+      document.body.classList.remove('printing-report', 'printing-kwitansi-standard', 'printing-kwitansi-58', 'printing-kwitansi-80');
+      if (mode === '58') {
+        document.body.classList.add('printing-kwitansi-58');
+      } else if (mode === '80') {
+        document.body.classList.add('printing-kwitansi-80');
+      } else {
+        document.body.classList.add('printing-kwitansi-standard');
+      }
+
+      window.print();
+
+      setTimeout(() => {
+        document.body.classList.remove('printing-kwitansi-standard', 'printing-kwitansi-58', 'printing-kwitansi-80');
+      }, 1000);
+    }
+
+    // -------------------------------------------------------------
+    // MODAL PRATINJAU GAMBAR NOTA
+    // -------------------------------------------------------------
+    async function openImageModal(id) {
+      const item = window.state.find(t => t.id === id);
+      if (!item) return;
+
+      let src = item.arsip_base64;
+      if (!src) {
+        src = await getIDB('img_' + id);
+      }
+
+      if (!src) {
+        alert('Berkas nota fisik tidak ditemukan.');
+        return;
+      }
+
+      document.getElementById('modal-image-title').innerText = `Nota Bukti: ${item.kode_bukti} - ${item.uraian}`;
+      document.getElementById('modal-image-src').src = src;
+      document.getElementById('modal-image').classList.remove('hidden');
+    }
+
+    function closeImageModal() {
+      document.getElementById('modal-image').classList.add('hidden');
+    }
+
+    // -------------------------------------------------------------
+    // EKSPOR LAPORAN: PDF, JPG, PPT, EXCEL
+    // -------------------------------------------------------------
+    function exportToPDF() {
+      document.body.classList.remove('printing-kwitansi-standard', 'printing-kwitansi-58', 'printing-kwitansi-80');
+      document.body.classList.add('printing-report');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('printing-report');
+      }, 1000);
+    }
+
+    function exportToJPG() {
+      const area = document.getElementById('print-area');
+      const printHeader = document.getElementById('print-header');
+      const pengesahan = document.getElementById('pengesahan-container');
+
+      printHeader.style.display = 'flex';
+      pengesahan.style.display = 'flex';
+
+      showToast('Sedang membuat gambar JPG resolusi tinggi...', 'info');
+
+      html2canvas(area, { scale: 2 }).then(canvas => {
+        printHeader.style.display = '';
+        pengesahan.style.display = '';
+
+        const link = document.createElement('a');
+        link.download = `BKU_MBG_${new Date().toISOString().split('T')[0]}.jpg`;
+        link.href = canvas.toDataURL('image/jpeg', 0.9);
+        link.click();
+        showToast('Gambar laporan JPG berhasil diunduh!');
+      }).catch(err => {
+        console.error('html2canvas error:', err);
+        printHeader.style.display = '';
+        pengesahan.style.display = '';
+        alert('Gagal membuat gambar laporan.');
+      });
+    }
+
+    function exportToPPT() {
+      if (typeof PptxGenJS === 'undefined') {
+        alert('Pustaka pembuat PowerPoint sedang dimuat, silakan coba sesaat lagi.');
+        return;
+      }
+
+      const pptx = new PptxGenJS();
+      pptx.layout = 'LAYOUT_WIDE';
+
+      const slide = pptx.addSlide();
+      slide.addText(profileData.namaLembaga, { x: 0.5, y: 0.5, fontSize: 18, bold: true, color: '065f46' });
+      slide.addText('Laporan Rekapitulasi Kas Operasional Dapur Makan Bergizi Gratis (MBG)', { x: 0.5, y: 0.9, fontSize: 13, color: '334155' });
+
+      const rows = [
+        [
+          { text: 'No', options: { bold: true, fill: '065f46', color: 'ffffff' } },
+          { text: 'Tanggal', options: { bold: true, fill: '065f46', color: 'ffffff' } },
+          { text: 'Kode Bukti', options: { bold: true, fill: '065f46', color: 'ffffff' } },
+          { text: 'Uraian Transaksi', options: { bold: true, fill: '065f46', color: 'ffffff' } },
+          { text: 'Pemasukan', options: { bold: true, fill: '065f46', color: 'ffffff' } },
+          { text: 'Pengeluaran', options: { bold: true, fill: '065f46', color: 'ffffff' } }
+        ]
+      ];
+
+      window.filteredState.slice(0, 12).forEach((item, idx) => {
+        const nom = Number(item.nominal) || 0;
+        rows.push([
+          String(idx + 1),
+          item.tanggal || '',
+          item.kode_bukti || '',
+          item.uraian || '',
+          item.jenis_transaksi === 'Pemasukan' ? 'Rp ' + formatRibuanString(nom) : '-',
+          item.jenis_transaksi === 'Pengeluaran' ? 'Rp ' + formatRibuanString(nom) : '-'
+        ]);
+      });
+
+      slide.addTable(rows, { x: 0.5, y: 1.5, w: 12.3, fontSize: 10, border: { pt: 1, color: 'cbd5e1' } });
+      pptx.writeFile({ fileName: `Presentasi_Kas_MBG_${new Date().toISOString().split('T')[0]}.pptx` });
+      showToast('File presentasi PPTX berhasil diunduh!');
+    }
+
+    function exportToExcel() {
+      if (typeof XLSX !== 'undefined') {
+        const excelData = window.filteredState.map((item, idx) => ({
+          No: idx + 1,
+          Tanggal: item.tanggal,
+          Kode_Bukti: item.kode_bukti,
+          Jenis_Transaksi: item.jenis_transaksi,
+          Uraian: item.uraian,
+          Pihak: item.sumber_penerima,
+          Pemasukan: item.jenis_transaksi === 'Pemasukan' ? Number(item.nominal) : 0,
+          Pengeluaran: item.jenis_transaksi === 'Pengeluaran' ? Number(item.nominal) : 0,
+          Metode: item.metode,
+          Status_Bukti: item.status_bukti,
+          Lokasi_Arsip: item.lokasi_arsip
+        }));
+
+        const ws = XLSX.utils.json_to_sheet(excelData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "BKU_MBG");
+        XLSX.writeFile(wb, `Laporan_Kas_MBG_${new Date().toISOString().split('T')[0]}.xlsx`);
+        showToast('Berkas Excel (.xlsx) berhasil diunduh!');
+      } else {
+        const table = document.getElementById('mainTable');
+        const html = table.outerHTML;
+        const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `BKU_MBG_${new Date().toISOString().split('T')[0]}.xls`;
+        a.click();
+        showToast('Berkas Excel (.xls) berhasil diunduh!');
+      }
+    }
+
+    // -------------------------------------------------------------
+    // PROFIL LEMBAGA & BENDAHARA (DIPERBAIKI SECARA INTEGRAL)
+    // -------------------------------------------------------------
+    function renderProfileToUI() {
+      const logoSrc = profileData.logoLembaga || DEFAULT_LOGO_SVG;
+      const fotoSrc = profileData.fotoBendahara || DEFAULT_AVATAR_SVG;
+
+      document.getElementById('sidebar-nama-lembaga').innerText = profileData.namaLembaga;
+      document.getElementById('sidebar-logo-img').src = logoSrc;
+      document.getElementById('sidebar-user-photo').src = fotoSrc;
+      document.getElementById('sidebar-user-name').innerText = profileData.namaBendahara;
+      document.getElementById('badge-tenant-id').innerText = profileData.tenantId;
+
+      document.getElementById('print-lembaga-nama').innerText = profileData.namaLembaga;
+      document.getElementById('print-lembaga-alamat').innerText = profileData.alamatLembaga;
+      document.getElementById('print-logo-preview').src = logoSrc;
+      document.getElementById('kwitansi-logo').src = logoSrc;
+      document.getElementById('kwitansi-instansi-nama').innerText = profileData.namaLembaga;
+
+      document.getElementById('ttd-nama-kepsek').innerText = `( ${profileData.namaKepsek} )`;
+      document.getElementById('ttd-niy-kepsek').innerText = `NIY. ${profileData.niyKepsek}`;
+      document.getElementById('ttd-nama-bendahara').innerText = `( ${profileData.namaBendahara} )`;
+      document.getElementById('ttd-niy-bendahara').innerText = `NIY. ${profileData.niyBendahara}`;
+
+      // Tab Profil Form Inputs
+      document.getElementById('prof-nama-lembaga').value = profileData.namaLembaga;
+      document.getElementById('prof-alamat-lembaga').value = profileData.alamatLembaga;
+      document.getElementById('prof-nama-kepsek').value = profileData.namaKepsek;
+      document.getElementById('prof-niy-kepsek').value = profileData.niyKepsek;
+      document.getElementById('prof-nama-bendahara').value = profileData.namaBendahara;
+      document.getElementById('prof-niy-bendahara').value = profileData.niyBendahara;
+      document.getElementById('prof-tenant-id').value = profileData.tenantId;
+
+      // Update Pratinjau Form Profil
+      document.getElementById('preview-logo-instansi').src = tempLogoBase64 || logoSrc;
+      document.getElementById('preview-foto-bendahara').src = tempFotoBase64 || fotoSrc;
+    }
+
+    async function saveProfile() {
+      const btn = document.getElementById('btn-save-profile');
+      const originalBtnHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan & Menerapkan Profil...';
+
+      try {
+        profileData.namaLembaga = document.getElementById('prof-nama-lembaga').value.trim() || profileData.namaLembaga;
+        profileData.alamatLembaga = document.getElementById('prof-alamat-lembaga').value.trim() || profileData.alamatLembaga;
+        profileData.namaKepsek = document.getElementById('prof-nama-kepsek').value.trim() || profileData.namaKepsek;
+        profileData.niyKepsek = document.getElementById('prof-niy-kepsek').value.trim() || profileData.niyKepsek;
+        profileData.namaBendahara = document.getElementById('prof-nama-bendahara').value.trim() || profileData.namaBendahara;
+        profileData.niyBendahara = document.getElementById('prof-niy-bendahara').value.trim() || profileData.niyBendahara;
+        profileData.tenantId = document.getElementById('prof-tenant-id').value.trim() || profileData.tenantId || 'MBG-MIAS';
+
+        // 1. Simpan Logo jika ada yang baru dipilih
+        const fileLogo = document.getElementById('upload-logo-lembaga').files[0];
+        if (fileLogo) {
+          const compressedLogo = await compressImage(fileLogo, 400, 400, 0.85);
+          if (compressedLogo) {
+            profileData.logoLembaga = compressedLogo;
+            await setIDB('profile_logo_lembaga', compressedLogo);
+          }
+        } else if (tempLogoBase64) {
+          profileData.logoLembaga = tempLogoBase64;
+          await setIDB('profile_logo_lembaga', tempLogoBase64);
+        }
+
+        // 2. Simpan Foto Bendahara jika ada yang baru dipilih
+        const fileFoto = document.getElementById('upload-foto-bendahara').files[0];
+        if (fileFoto) {
+          const compressedFoto = await compressImage(fileFoto, 300, 300, 0.85);
+          if (compressedFoto) {
+            profileData.fotoBendahara = compressedFoto;
+            await setIDB('profile_foto_bendahara', compressedFoto);
+          }
+        } else if (tempFotoBase64) {
+          profileData.fotoBendahara = tempFotoBase64;
+          await setIDB('profile_foto_bendahara', tempFotoBase64);
+        }
+
+        // Reset state sementara
+        tempLogoBase64 = null;
+        tempFotoBase64 = null;
+
+        // 3. Simpan ke LocalStorage dengan proteksi kuota aman
+        try {
+          localStorage.setItem('SI_MBG_PROFILE_DATA', JSON.stringify(profileData));
+        } catch (e) {
+          console.warn('LocalStorage kuota penuh, menyimpan versi referensi ringan:', e);
+          const lightweight = Object.assign({}, profileData);
+          if (lightweight.logoLembaga && lightweight.logoLembaga.startsWith('data:image')) {
+            lightweight.logoLembaga = 'IDB:profile_logo_lembaga';
+          }
+          if (lightweight.fotoBendahara && lightweight.fotoBendahara.startsWith('data:image')) {
+            lightweight.fotoBendahara = 'IDB:profile_foto_bendahara';
+          }
+          try {
+            localStorage.setItem('SI_MBG_PROFILE_DATA', JSON.stringify(lightweight));
+          } catch(err) {}
+        }
+
+        // 4. Sinkronkan ke Firestore jika terhubung
+        if (window.firestoreDb) {
+          try {
+            const fsData = Object.assign({}, profileData);
+            if (fsData.logoLembaga && fsData.logoLembaga.length > 500000) delete fsData.logoLembaga;
+            if (fsData.fotoBendahara && fsData.fotoBendahara.length > 500000) delete fsData.fotoBendahara;
+            window.firestoreDb.collection('tenants').doc(profileData.tenantId).set(fsData, { merge: true }).catch(e => {
+              console.warn('Firestore profile sync error:', e);
+            });
+          } catch(e) {
+            console.warn('Firestore save exception:', e);
+          }
+        }
+
+        // 5. Perbarui tampilan UI di seluruh bagian aplikasi
+        renderProfileToUI();
+
+        // 6. Tampilkan pesan berhasil
+        showToast('✓ Profil lembaga, logo, dan foto bendahara berhasil disimpan dan diperbarui!', 'success');
+
+      } catch (err) {
+        console.error('saveProfile error:', err);
+        alert('Gagal menyimpan profil: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalBtnHtml;
+      }
+    }
+
+    // -------------------------------------------------------------
+    // BACKUP & RESTORE JSON
+    // -------------------------------------------------------------
+    function backupDatabaseJSON() {
+      const backupObj = {
+        app: "SI-MBG-APP",
+        version: "2.0",
+        exportDate: new Date().toISOString(),
+        profile: profileData,
+        transactions: window.state
+      };
+
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupObj, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `BACKUP_KAS_MBG_${profileData.tenantId}_${new Date().toISOString().split('T')[0]}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+
+      showToast('File backup JSON berhasil diunduh!');
+    }
+
+    function restoreDatabaseJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.transactions)) {
+            if (!confirm(`Konfirmasi pemulihan data: Ditemukan ${parsed.transactions.length} transaksi. Lanjutkan memulihkan data?`)) {
+              return;
+            }
+
+            window.state = parsed.transactions;
+            if (parsed.profile) {
+              profileData = Object.assign(profileData, parsed.profile);
+            }
+
+            saveToLocalStorage();
+            renderProfileToUI();
+            applyFilter();
+            updateDashboardStats();
+            renderCharts();
+
+            showToast(`Data berhasil dipulihkan! Total ${window.state.length} transaksi dimuat.`);
+          } else {
+            alert('Format berkas backup JSON tidak sesuai.');
+          }
+        } catch (err) {
+          alert('Gagal membaca berkas JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // -------------------------------------------------------------
+    // MULTI-AKUN & LOGIN MODAL
+    // -------------------------------------------------------------
+    function openAuthModal() {
+      document.getElementById('auth-role-select').value = window.currentUserRole;
+      document.getElementById('modal-auth').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('modal-auth').classList.add('hidden');
+    }
+
+    function handleRoleSwitch() {
+      const role = document.getElementById('auth-role-select').value;
+      const pinBox = document.getElementById('auth-pin-container');
+      if (role === 'bendahara' || role === 'kepsek') {
+        pinBox.classList.remove('hidden');
+      } else {
+        pinBox.classList.add('hidden');
+      }
+    }
+
+    function applyUserRole() {
+      const role = document.getElementById('auth-role-select').value;
+      window.currentUserRole = role;
+
+      const headerRoleName = document.getElementById('header-role-name');
+      const sidebarUserRole = document.getElementById('sidebar-user-role');
+      const sidebarUserName = document.getElementById('sidebar-user-name');
+
+      if (role === 'kepsek') {
+        headerRoleName.innerText = 'Kepala Sekolah';
+        sidebarUserRole.innerText = 'Kepala Sekolah / Penanggung Jawab';
+        sidebarUserName.innerText = profileData.namaKepsek;
+        showToast('Beralih ke akun Kepala Sekolah (Mode Peninjauan & Pengesahan).');
+      } else if (role === 'petugas') {
+        headerRoleName.innerText = 'Petugas Dapur';
+        sidebarUserRole.innerText = 'Staf Pengadaan Bahan MBG';
+        sidebarUserName.innerText = 'Petugas Dapur MBG';
+        showToast('Beralih ke akun Petugas Dapur.');
+      } else {
+        headerRoleName.innerText = 'Bendahara';
+        sidebarUserRole.innerText = 'Bendahara Pengurus MBG';
+        sidebarUserName.innerText = profileData.namaBendahara;
+        showToast('Beralih ke akun Bendahara MBG (Akses Penuh).');
+      }
+
+      closeAuthModal();
+    }
+
+    // -------------------------------------------------------------
+    // LOCALSTORAGE & FIREBASE SYNC ENGINE (HYBRID OFFLINE-FIRST & ANTI-DATA-LOSS)
+    // -------------------------------------------------------------
+    function saveToLocalStorage() {
+      // 1. Cadangkan permanen ke IndexedDB (bebas batasan kuota 5MB)
+      setIDB('SI_MBG_STATE_BACKUP', window.state);
+      setIDB('SI_MBG_PROFILE_BACKUP', profileData);
+
+      // 2. Simpan ke LocalStorage
+      try {
+        localStorage.setItem('SI_MBG_TRANSAKSI_STATE', JSON.stringify(window.state));
+        localStorage.setItem('SI_MBG_PROFILE_DATA', JSON.stringify(profileData));
+      } catch (err) {
+        console.warn('LocalStorage kuota penuh, menyimpan versi referensi ringan:', err);
+        try {
+          const lightweight = window.state.map(item => {
+            if (item.arsip_base64 && item.arsip_base64.length > 5000) {
+              setIDB('img_' + item.id, item.arsip_base64);
+              const copy = Object.assign({}, item);
+              copy.arsip_base64 = 'IDB';
+              return copy;
+            }
+            return item;
+          });
+          localStorage.setItem('SI_MBG_TRANSAKSI_STATE', JSON.stringify(lightweight));
+        } catch (e2) {
+          console.warn('LocalStorage fallback save error:', e2);
+        }
+      }
+    }
+
+    function ensureInputTimestamps() {
+      const baseTime = Date.now() - (window.state.length * 1000);
+      window.state.forEach((item, idx) => {
+        if (!item.inputTimestamp) {
+          if (item.id && item.id.startsWith('mbg_')) {
+            const num = parseInt(item.id.replace('mbg_', ''), 10);
+            item.inputTimestamp = !isNaN(num) ? num : (baseTime + idx * 1000);
+          } else {
+            item.inputTimestamp = baseTime + idx * 1000;
+          }
+        }
+      });
+    }
+
+    async function loadFromLocalStorage() {
+      // 1. Muat Profil
+      try {
+        const storedProfile = localStorage.getItem('SI_MBG_PROFILE_DATA');
+        if (storedProfile) {
+          profileData = Object.assign(profileData, JSON.parse(storedProfile));
+        } else {
+          const idbProfile = await getIDB('SI_MBG_PROFILE_BACKUP');
+          if (idbProfile) {
+            profileData = Object.assign(profileData, idbProfile);
+          }
+        }
+      } catch (err) {
+        console.warn('Profile load error:', err);
+      }
+
+      // 2. Muat Transaksi (Cek LocalStorage, jika kosong ambil dari IndexedDB)
+      try {
+        let loaded = null;
+        const storedTransactions = localStorage.getItem('SI_MBG_TRANSAKSI_STATE');
+        if (storedTransactions) {
+          try { loaded = JSON.parse(storedTransactions); } catch(e) {}
+        }
+
+        if (!loaded || !Array.isArray(loaded) || loaded.length === 0) {
+          const idbState = await getIDB('SI_MBG_STATE_BACKUP');
+          if (idbState && Array.isArray(idbState) && idbState.length > 0) {
+            loaded = idbState;
+          }
+        }
+
+        if (loaded && Array.isArray(loaded)) {
+          window.state = loaded;
+          ensureInputTimestamps();
+          window.state.sort((a, b) => {
+            const timeA = Number(a.inputTimestamp) || (a.id && a.id.startsWith('mbg_') ? parseInt(a.id.replace('mbg_', ''), 10) : 0) || 0;
+            const timeB = Number(b.inputTimestamp) || (b.id && b.id.startsWith('mbg_') ? parseInt(b.id.replace('mbg_', ''), 10) : 0) || 0;
+            return timeA - timeB;
+          });
+        }
+      } catch (err) {
+        console.warn('Transactions load error:', err);
+      }
+
+      // 3. Muat gambar profil dari IndexedDB jika ada
+      try {
+        const idbLogo = await getIDB('profile_logo_lembaga');
+        if (idbLogo) {
+          profileData.logoLembaga = idbLogo;
+        }
+        const idbFoto = await getIDB('profile_foto_bendahara');
+        if (idbFoto) {
+          profileData.fotoBendahara = idbFoto;
+        }
+      } catch (err) {
+        console.warn('IDB profile image load error:', err);
+      }
+
+      renderProfileToUI();
+    }
+
+    function initFirebase() {
+      const syncStatus = document.getElementById('sync-status');
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        window.firestoreDb = firebase.firestore();
+
+        window.firestoreDb.enablePersistence({ synchronizeTabs: true }).catch(err => {
+          console.warn('Firestore persistence notice:', err.code);
+        });
+
+        syncStatus.innerHTML = '<i class="fa-solid fa-circle text-[8px] text-emerald-500"></i> Terhubung Cloud';
+        syncStatus.classList.remove('text-slate-600', 'bg-slate-100');
+        syncStatus.classList.add('text-emerald-700', 'bg-emerald-50');
+
+        listenFirestoreUpdates();
+      } catch (err) {
+        console.warn('Firebase init warning:', err);
+        syncStatus.innerHTML = '<i class="fa-solid fa-circle text-[8px] text-amber-500"></i> Offline (Tersimpan Lokal)';
+        syncStatus.classList.remove('text-slate-600', 'bg-slate-100');
+        syncStatus.classList.add('text-amber-700', 'bg-amber-50');
+      }
+    }
+
+    function syncToFirestore(item) {
+      if (!window.firestoreDb || !item || !item.id) return;
+      try {
+        const firestoreItem = Object.assign({}, item);
+        // Cegah error ukuran dokumen Firestore jika ada foto nota berukuran besar
+        if (firestoreItem.arsip_base64 && firestoreItem.arsip_base64.length > 500000) {
+          setIDB('img_' + item.id, firestoreItem.arsip_base64);
+          firestoreItem.arsip_base64 = 'IDB';
+        }
+        window.firestoreDb
+          .collection('tenants')
+          .doc(profileData.tenantId)
+          .collection('transaksi')
+          .doc(item.id)
+          .set(firestoreItem, { merge: true })
+          .catch(e => console.warn('Firestore write item error:', e));
+      } catch (e) {
+        console.warn('Sync to firestore error:', e);
+      }
+    }
+
+    function listenFirestoreUpdates() {
+      if (!window.firestoreDb) return;
+      try {
+        window.firestoreDb
+          .collection('tenants')
+          .doc(profileData.tenantId)
+          .collection('transaksi')
+          .onSnapshot(snapshot => {
+            if (!snapshot) return;
+
+            const cloudMap = new Map();
+            snapshot.forEach(doc => {
+              const data = doc.data();
+              if (data && data.id) {
+                cloudMap.set(data.id, data);
+              }
+            });
+
+            // GABUNGKAN SECARA CERDAS: JANGAN PERNAH MENGHAPUS DATA LOKAL YANG SUDAH DIINPUT PENGGUNA!
+            const mergedMap = new Map();
+
+            // 1. Masukkan semua data lokal yang sudah ada
+            window.state.forEach(localItem => {
+              if (localItem && localItem.id) {
+                mergedMap.set(localItem.id, localItem);
+              }
+            });
+
+            // 2. Gabungkan data dari cloud
+            cloudMap.forEach((cloudItem, id) => {
+              if (!mergedMap.has(id)) {
+                mergedMap.set(id, cloudItem);
+              } else {
+                const localItem = mergedMap.get(id);
+                const localTime = new Date(localItem.updatedAt || localItem.createdAt || 0).getTime();
+                const cloudTime = new Date(cloudItem.updatedAt || cloudItem.createdAt || 0).getTime();
+                if (cloudTime > localTime) {
+                  if (!cloudItem.arsip_base64 && localItem.arsip_base64) {
+                    cloudItem.arsip_base64 = localItem.arsip_base64;
+                  }
+                  mergedMap.set(id, cloudItem);
+                }
+              }
+            });
+
+            // 3. Pastikan item lokal yang belum ada di cloud segera disinkronkan ke cloud
+            window.state.forEach(localItem => {
+              if (localItem && localItem.id && !cloudMap.has(localItem.id)) {
+                syncToFirestore(localItem);
+              }
+            });
+
+            // 4. Urutkan murni berdasarkan urutan waktu input (data terakhir diinput = nomor terakhir paling bawah)
+            const finalItems = Array.from(mergedMap.values());
+            finalItems.sort((a, b) => {
+              const timeA = Number(a.inputTimestamp) || (a.id && a.id.startsWith('mbg_') ? parseInt(a.id.replace('mbg_', ''), 10) : 0) || 0;
+              const timeB = Number(b.inputTimestamp) || (b.id && b.id.startsWith('mbg_') ? parseInt(b.id.replace('mbg_', ''), 10) : 0) || 0;
+              return timeA - timeB;
+            });
+
+            window.state = finalItems;
+            saveToLocalStorage();
+            applyFilter();
+            updateDashboardStats();
+            renderCharts();
+          }, err => {
+            console.warn('Firestore snapshot error:', err);
+            const syncStatus = document.getElementById('sync-status');
+            if (syncStatus) {
+              syncStatus.innerHTML = '<i class="fa-solid fa-circle text-[8px] text-amber-500"></i> Offline (Tersimpan Lokal)';
+            }
+          });
+      } catch (e) {
+        console.warn('Firestore listener error:', e);
+      }
+    }
+
+    // -------------------------------------------------------------
+    // INISIALISASI APLIKASI
+    // -------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', async () => {
+      // 1. Muat profil & transaksi
+      await loadFromLocalStorage();
+
+      // 2. Set tanggal form ke hari ini & generate kode bukti awal
+      document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
+      autoGenerateKodeBukti();
+
+      // 3. Render tabel BKU dan statistik dashboard
+      applyFilter();
+      updateDashboardStats();
+      renderCharts();
+
+      // 4. Hubungkan Firebase di background
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
